@@ -1,13 +1,32 @@
 'use client';
 
-import { Calendar, Download, RefreshCw, Bell, User } from 'lucide-react';
+import { Calendar, Download, RefreshCw, Bell, User, Loader2 } from 'lucide-react';
+import { useState } from 'react';
 
 interface HeaderProps {
   campaignName: string;
   period: string;
+  onExportPDF?: () => Promise<void>;
+  onRefresh?: () => void;
 }
 
-export function Header({ campaignName, period }: HeaderProps) {
+export function Header({ campaignName, period, onExportPDF, onRefresh }: HeaderProps) {
+  const [exporting, setExporting] = useState(false);
+
+  const handleExport = async () => {
+    if (!onExportPDF) return;
+
+    setExporting(true);
+    try {
+      await onExportPDF();
+    } catch (error) {
+      console.error('Erro ao exportar PDF:', error);
+      alert('Erro ao exportar PDF. Tente novamente.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <header className="bg-white border-b border-[#e5e7eb] px-6 py-4">
       <div className="flex items-center justify-between">
@@ -20,13 +39,29 @@ export function Header({ campaignName, period }: HeaderProps) {
         </div>
 
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 px-4 py-2 rounded-[0.5rem] border border-[#e5e7eb] text-sm font-medium text-[#0a0a0a] hover:bg-[#f5f5f5] transition-colors">
+          <button
+            onClick={onRefresh}
+            className="flex items-center gap-2 px-4 py-2 rounded-[0.5rem] border border-[#e5e7eb] text-sm font-medium text-[#0a0a0a] hover:bg-[#f5f5f5] transition-colors"
+          >
             <RefreshCw className="w-4 h-4" />
             Atualizar
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 rounded-[0.5rem] bg-[#0081f2] text-white text-sm font-medium hover:bg-[#1487fa] transition-colors">
-            <Download className="w-4 h-4" />
-            Exportar PDF
+          <button
+            onClick={handleExport}
+            disabled={exporting || !onExportPDF}
+            className="flex items-center gap-2 px-4 py-2 rounded-[0.5rem] bg-[#0081f2] text-white text-sm font-medium hover:bg-[#1487fa] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {exporting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Exportando...
+              </>
+            ) : (
+              <>
+                <Download className="w-4 h-4" />
+                Exportar PDF
+              </>
+            )}
           </button>
           <div className="w-px h-8 bg-[#e5e7eb] mx-2" />
           <button className="p-2 rounded-[0.5rem] hover:bg-[#f5f5f5] transition-colors relative">

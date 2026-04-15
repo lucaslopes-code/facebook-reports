@@ -11,8 +11,7 @@ import {
   Activity,
   Link2,
 } from 'lucide-react';
-import { useState } from 'react';
-import { useSession, signOut } from 'next-auth/react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 
 interface SidebarProps {
@@ -33,7 +32,12 @@ const bottomItems = [
 
 export function Sidebar({ activePage = 'dashboard' }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
-  const { data: session } = useSession();
+  const [isConnected, setIsConnected] = useState(false);
+
+  useEffect(() => {
+    const token = localStorage.getItem('fb_access_token');
+    setIsConnected(!!token);
+  }, []);
 
   return (
     <aside
@@ -64,7 +68,7 @@ export function Sidebar({ activePage = 'dashboard' }: SidebarProps) {
       {/* Status de conexão */}
       {!collapsed && (
         <div className="px-3 py-2">
-          {session ? (
+          {isConnected ? (
             <div className="flex items-center gap-2 px-3 py-2 bg-[#11a22f]/10 rounded-[0.5rem] border border-[#11a22f]/20">
               <div className="w-2 h-2 bg-[#11a22f] rounded-full animate-pulse" />
               <span className="text-xs text-[#11a22f]">Conectado</span>
@@ -102,10 +106,10 @@ export function Sidebar({ activePage = 'dashboard' }: SidebarProps) {
               {!collapsed && (
                 <span className="flex-1">{item.label}</span>
               )}
-              {!collapsed && isConexao && session && (
+              {!collapsed && isConexao && isConnected && (
                 <div className="w-2 h-2 bg-[#11a22f] rounded-full" />
               )}
-              {!collapsed && isConexao && !session && (
+              {!collapsed && isConexao && !isConnected && (
                 <div className="w-2 h-2 bg-[#f2a618] rounded-full" />
               )}
             </Link>
@@ -135,13 +139,17 @@ export function Sidebar({ activePage = 'dashboard' }: SidebarProps) {
             </Link>
           );
         })}
-        {session && (
+        {isConnected && (
           <button
-            onClick={() => signOut()}
+            onClick={() => {
+              localStorage.removeItem('fb_access_token');
+              setIsConnected(false);
+              window.location.href = '/conexao';
+            }}
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[0.5rem] text-[#df202e] hover:bg-[#df202e]/10 transition-colors text-sm"
           >
             <LogOut className="w-5 h-5 flex-shrink-0" />
-            {!collapsed && <span>Sair</span>}
+            {!collapsed && <span>Desconectar</span>}
           </button>
         )}
       </div>

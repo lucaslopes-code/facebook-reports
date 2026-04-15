@@ -76,10 +76,10 @@ export function ClicksConversionsChart({ data }: ChartProps) {
   return (
     <div className="bg-white rounded-[0.75rem] p-6 border border-[#e5e7eb]">
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-[#0a0a0a]">Cliques e Conversões</h3>
+        <h3 className="text-lg font-semibold text-[#0a0a0a]">Cliques e Resultados</h3>
         <p className="text-sm text-[#737373] mt-1">
           Os <strong>cliques</strong> mostram quantas pessoas interagiram com seu anúncio.
-          As <strong>conversões</strong> são as ações valiosas (compras, cadastros, etc.)
+          Os <strong>resultados</strong> são as ações valiosas (mensagens no WhatsApp, conversas iniciadas, etc.)
           que aconteceram depois do clique.
         </p>
       </div>
@@ -91,7 +91,7 @@ export function ClicksConversionsChart({ data }: ChartProps) {
           <Tooltip content={<CustomTooltip />} />
           <Legend />
           <Bar dataKey="clicks" name="Cliques" fill="#0081f2" radius={[4, 4, 0, 0]} />
-          <Bar dataKey="conversions" name="Conversões" fill="#11a22f" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="conversions" name="Resultados" fill="#11a22f" radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
